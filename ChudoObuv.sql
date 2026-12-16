@@ -1,249 +1,364 @@
-PRAGMA foreign_keys = ON;
-BEGIN;
-CREATE TABLE Roles(Id INTEGER PRIMARY KEY, Title TEXT NOT NULL UNIQUE);
-CREATE TABLE Users(Id INTEGER PRIMARY KEY, RoleId INTEGER NOT NULL REFERENCES Roles(Id), Login TEXT NOT NULL COLLATE NOCASE UNIQUE, LastName TEXT NOT NULL, FirstName TEXT NOT NULL, MiddleName TEXT NOT NULL);
-CREATE TABLE Categories(Id INTEGER PRIMARY KEY, Title TEXT NOT NULL UNIQUE);
-CREATE TABLE Subcategories(Id INTEGER PRIMARY KEY, CategoryId INTEGER NOT NULL REFERENCES Categories(Id), Title TEXT NOT NULL, UNIQUE(CategoryId,Title));
-CREATE TABLE Products(Id INTEGER PRIMARY KEY, SubcategoryId INTEGER NOT NULL REFERENCES Subcategories(Id), Name TEXT NOT NULL, Manufacturer TEXT NOT NULL, Description TEXT NOT NULL, Composition TEXT NOT NULL, ImageFile TEXT, Price INTEGER NOT NULL CHECK(Price>=0), UNIQUE(Name,Manufacturer));
-CREATE TABLE Sizes(Id INTEGER PRIMARY KEY, Label TEXT NOT NULL UNIQUE);
-CREATE TABLE Stock(Id INTEGER PRIMARY KEY, ProductId INTEGER NOT NULL REFERENCES Products(Id), SizeId INTEGER NOT NULL REFERENCES Sizes(Id), Quantity INTEGER NOT NULL CHECK(Quantity>=0), UNIQUE(ProductId,SizeId));
-CREATE TABLE Orders(Id INTEGER PRIMARY KEY AUTOINCREMENT, UserId INTEGER NOT NULL REFERENCES Users(Id), OrderDate TEXT NOT NULL CHECK(length(OrderDate)=10 AND date(OrderDate) IS NOT NULL));
-CREATE TABLE OrderLines(OrderId INTEGER NOT NULL REFERENCES Orders(Id) ON DELETE CASCADE, StockId INTEGER NOT NULL REFERENCES Stock(Id), Quantity INTEGER NOT NULL CHECK(Quantity>0), UnitPrice INTEGER NOT NULL CHECK(UnitPrice>=0), PRIMARY KEY(OrderId,StockId));
-CREATE INDEX IX_Orders_OrderDate ON Orders(OrderDate);
-CREATE INDEX IX_OrderLines_StockId ON OrderLines(StockId);
-INSERT INTO Roles VALUES (1,'Администратор');
-INSERT INTO Roles VALUES (2,'Менеджер');
-INSERT INTO Roles VALUES (3,'Авторизованный пользователь');
-INSERT INTO Users VALUES (1,1,'isivanov','Иванов','Иван','Сергеевич');
-INSERT INTO Users VALUES (2,2,'papetrov','Петров','Пётр','Алексеевич');
-INSERT INTO Users VALUES (3,3,'asidorova','Сидорова','Анна','Дмитриевна');
-INSERT INTO Users VALUES (4,2,'ekuznetsova','Кузнецова','Екатерина','Андреевна');
-INSERT INTO Users VALUES (5,3,'dsmirnov','Смирнов','Дмитрий','Владимирович');
-INSERT INTO Users VALUES (6,1,'apopov','Попов','Алексей','Николаевич');
-INSERT INTO Users VALUES (7,3,'ovasileva','Васильева','Ольга','Игоревна');
-INSERT INTO Users VALUES (8,2,'psokolov','Соколов','Павел','Викторович');
-INSERT INTO Users VALUES (9,3,'tmikhailova','Михайлова','Татьяна','Юрьевна');
-INSERT INTO Users VALUES (10,2,'nnovikova','Новикова','Наталья','Сергеевна');
-INSERT INTO Users VALUES (11,1,'afedorov','Фёдоров','Андрей','Максимович');
-INSERT INTO Users VALUES (12,3,'smorozov','Морозов','Сергей','Павлович');
-INSERT INTO Users VALUES (13,2,'jvolkova','Волкова','Юлия','Александровна');
-INSERT INTO Users VALUES (14,3,'aalekseev','Алексеев','Артём','Евгеньевич');
-INSERT INTO Users VALUES (15,3,'ilebedeva','Лебедева','Ирина','Владимировна');
-INSERT INTO Users VALUES (16,2,'negorov','Егоров','Никита','Денисович');
-INSERT INTO Users VALUES (17,3,'epavlova','Павлова','Елена','Петровна');
-INSERT INTO Users VALUES (18,1,'rkozlov','Козлов','Роман','Олегович');
-INSERT INTO Users VALUES (19,2,'vstepanova','Степанова','Виктория','Романовна');
-INSERT INTO Users VALUES (20,3,'vnikolaev','Николаев','Владимир','Иванович');
-INSERT INTO Categories VALUES (1,'Детская обувь');
-INSERT INTO Subcategories VALUES (1,1,'Кроссовки');
-INSERT INTO Products VALUES (1,1,'Кроссовки детские «Звёздочка» экокожа','Малыш-Спорт','Кроссовки детские «Звёздочка» экокожа. Производитель: ООО «Малыш-Спорт», г. Смоленск','Верх — экокожа (полиуретан на хлопковой основе), подкладка — хлопок 100%, подошва — ПВХ','IMG_KS_195217.png',219000);
-INSERT INTO Products VALUES (2,1,'Кроссовки детские «Гонщик» экокожа','Топ-Топ','Кроссовки детские «Гонщик» экокожа. Производитель: Фабрика «Топ-Топ», г. Киров','Верх — экокожа (микрофибра), подкладка — текстиль сетчатый (полиэстер), подошва — термопластичная резина (ТЭП)','IMG_KS_195213.png',249000);
-INSERT INTO Products VALUES (3,1,'Кроссовки детские «Радуга» экокожа перфорированная','Лапушка','Кроссовки детские «Радуга» экокожа перфорированная. Производитель: ИП Смирнова Л.В. (бренд «Лапушка»), г. Вологда','Верх — экокожа перфорированная, вставки — нейлон, стелька — ортопедическая с латексной подушкой, подошва — ЭВА','IMG_KS_195222.png',199000);
-INSERT INTO Subcategories VALUES (2,1,'Сапоги');
-INSERT INTO Products VALUES (4,2,'Сапожки детские «Снежинка» зимние на меху','Тёплые ножки','Сапожки детские «Снежинка» зимние на меху. Производитель: ООО «Тёплые ножки», г. Новосибирск','Верх — экокожа морозостойкая, утеплитель — искусственный мех (акрил 70%, полиэстер 30%), подкладка — флис, подошва — термоэластопласт (ТЭП)','IMG_KB_185501.png',349000);
-INSERT INTO Products VALUES (5,2,'Сапожки детские «Медвежонок» демисезонные непромокаемые','Северята','Сапожки детские «Медвежонок» демисезонные непромокаемые. Производитель: Компания «Северята», г. Архангельск','Верх — плащёвая ткань с водоотталкивающей пропиткой (полиэстер 100%), отделка — экокожа, подкладка — микрофибра, мембрана — AirTex, подошва — резина','IMG_KB_164816.png',319000);
-INSERT INTO Products VALUES (6,2,'Сапожки детские «Принцесса» кожаные','Весна','Сапожки детские «Принцесса» кожаные. Производитель: Мастерская «Весна», г. Тула','Верх — натуральная кожа (КРС), подкладка — шерсть натуральная (70%), байка (30%), стелька — войлочная, подошва — полиуретан','IMG_KB_164811.png',429000);
-INSERT INTO Subcategories VALUES (3,1,'Босоножки');
-INSERT INTO Products VALUES (7,3,'Сандалии детские «Пчёлка» ортопедические летние','Здоровый шаг','Сандалии детские «Пчёлка» ортопедические летние. Производитель: ООО «Здоровый шаг», г. Воронеж','Верх — нубук натуральный, подкладка — кожа растительного дубления, стелька — анатомическая с супинатором (латекс + пробка), подошва — каучук','IMG_KSd_195207.png',279000);
-INSERT INTO Products VALUES (8,3,'Сандалии детские «Морячок» текстильные с фиксатором','Карапуз','Сандалии детские «Морячок» текстильные с фиксатором. Производитель: ИП Кузнецов А.Д. (бренд «Карапуз»), г. Краснодар','Верх — джинсовая ткань (хлопок 100%), окантовка — искусственная кожа, подкладка — хлопок, подошва — ЭВА лёгкая','IMG_KSd_185508.png',169000);
-INSERT INTO Subcategories VALUES (4,1,'Туфли');
-INSERT INTO Products VALUES (9,4,'Туфли детские «Бантик» лаковые праздничные','Маленький франт','Туфли детские «Бантик» лаковые праздничные. Производитель: Дом обуви «Маленький франт», г. Москва','Верх — искусственная лаковая кожа (ПВХ), носок усиленный — термопластичный полиуретан, подкладка — кожа искусственная дышащая, стелька — анатомическая с амортизацией, подошва — полиуретан','IMG_KSho_185512.png',239000);
-INSERT INTO Categories VALUES (2,'Женская обувь');
-INSERT INTO Subcategories VALUES (5,2,'Сапоги');
-INSERT INTO Products VALUES (10,5,'Сапоги зимние натуральная кожа','Барбари','Сапоги женские зимние, нескользящая, устойчивая подошва, натуральный мех. Производитель: Дом обуви «Барбари», г. Новороссийск','Верх — натуральная кожа, подкладка — евромех, натуральный мех, текстильный утеплитель, подошва — резина','IMG_WB_170905.png',2500000);
-INSERT INTO Products VALUES (11,5,'Сапоги осенние натуральная кожа','Барбари','Сапоги женские демисезонные из высококачественной натуральной кожи. Производитель: Дом обуви «Барбари», г. Новороссийск','Верх — натуральная кожа, подкладка — текстильный утеплитель, стелька — текстиль, подошва — ТПР','IMG_WB_170859.png',1500000);
-INSERT INTO Products VALUES (12,5,'Сапоги трубы демисезонные замшевые','Твой комфорт','Сапоги женские демисезонные замшевые. Производитель: ОАО «Твой комфорт», г. Ярославль','Верх — натуральная замша, утепленные, тракторная подошва, стелька — байка, подошва — резина','IMG_WB_170906.png',1700000);
-INSERT INTO Subcategories VALUES (6,2,'Босоножки');
-INSERT INTO Products VALUES (13,6,'Босоножки «Песчаный берег» коричневые','Стиль и комфорт','Коричневая кожаная модель с открытым носком, боковой пряжкой и закрытым каблуком. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург','Верх — 100% козья кожа, подкладка — 100% кожа; подошва: 100% кожа','IMG_WSd_174332.png',750000);
-INSERT INTO Products VALUES (14,6,'Женские босоножки «Черный кофе» со скульптурным каблуком','Кожевенные традиции','Открытый носок и ремешок со сборной пряжкой, низкий каблук и резиновая подошва гарантируют комфорт. Производитель: ЗАО «Кожевенные традиции», г. Вятка','Верх — кожа собственного производств, подкладка — кожа; подошва: резина','IMG_WSd_185156.png',560000);
-INSERT INTO Products VALUES (15,6,'Босоножки женские «Летний бриз»','Модный силуэт','Босоножки женские кожаные белые, регулируемый ремешок, закрытый каблук и кожаная подошва. Производитель: ООО «Модный силуэт», г. Кострома','Верх — натуральная кожа, подкладка — натуральная кожа, подошва — кожа','IMG_WSd_185551.png',713000);
-INSERT INTO Subcategories VALUES (7,2,'Туфли');
-INSERT INTO Products VALUES (16,7,'Демисезонные туфли натуральная кожа','Модный силуэт','Комфортные лаконичные лодочки, классический дизайна с современными акцентами. Производитель: ООО «Модный силуэт», г. Кострома','Верх — натуральная овечья кожа, подкладка и стелька — натуральная овечья кожа, подошва — резина','IMG_WSho_174409.png',1234000);
-INSERT INTO Products VALUES (17,7,'Туфли женские натуральная кожа с металлическими вставками','Кожевенные традиции','Стильные туфли для весеннего и летнего сезона. Производитель: ЗАО «Кожевенные традиции», г. Вятка','Верх — натуральная телячьей кожа, металлическая пряжка, подкладка и стелька— натуральная овечья кожа, подошва — резина','IMG_WSho_185202.png',775700);
-INSERT INTO Products VALUES (18,7,'Туфли классические лодочки натуральная кожа','Стиль и комфорт','Модель из натуральной кожи, классический острый носок и изящная шпилька. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург','Верх — натуральная кожа, подкладка и стелька — натуральная кожа, подошва — тунит','IMG_WSho_185545.png',755000);
-INSERT INTO Subcategories VALUES (8,2,'Кроссовки');
-INSERT INTO Products VALUES (19,8,'Кроссовки белые с оранжевым и красным','Топ-Топ','Многослойный верх из кожи и текстиля. Производитель: Фабрика «Топ-Топ», г. Киров','Верх — 70% кожа, 30% текстиль, подкладка — текстиль, подошва — резина','IMG_WS_174110.png',945000);
-INSERT INTO Products VALUES (20,8,'Кроссовки летние кожаные','Топ-Топ','Уверенность на каждом шагу. Материал обеспечивает долговечность и комфорт при носке. Производитель: Фабрика «Топ-Топ», г. Киров','Верх — 87% кожа, 11% текстиль, 2% синтетика; подкладка: 100% текстиль; подошва: резина, пластик','IMG_WS_185528.png',856500);
-INSERT INTO Products VALUES (21,8,'Кроссовки кожаные','Стиль и комфорт','Кроссовки женские из натуральной кожи. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург','Верх — натуральная кожа, подкладка — кожа, подошва — полиуретан','IMG_WS_185535.png',876500);
-INSERT INTO Products VALUES (22,8,'Кроссовки «Стиль и комфорт»','Стиль и комфорт','Кроссовки женские из натуральной кожи и синтетических материалов, сетчатые вставки. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург','Верх — 70% кожа, 20% полиамид, 10% полиуретан; подкладка — текстиль, подошва — ТПУ','IMG_WS_185538.png',779500);
-INSERT INTO Categories VALUES (3,'Мужская обувь');
-INSERT INTO Subcategories VALUES (9,3,'Кроссовки');
-INSERT INTO Products VALUES (23,9,'Кроссовки для бега «Драйв»','Азимут','Сочетание стиля, комфорта и современных технологий. Производитель: Фабрика «Азимут», г. Санкт-Петербург','Верх —  сетка, подкладка — текстиль, подошва —  резина','IMG_MS_185531.png',655000);
-INSERT INTO Products VALUES (24,9,'Кроссовки «Азимут Бег»','Азимут','Универсальный выбор для повседневного использования. Производитель: Фабрика «Азимут», г. Санкт-Петербург','Верх — 6% кожа, 29% текстиль, 15% полимерные материалы; подкладка — 100% текстиль; подошва — полимерные материалы, резина','IMG_MS_185532.png',789000);
-INSERT INTO Products VALUES (25,9,'Кроссовки','Топ-Топ','Кроссовки для мужчин, идеальное сочетание стиля и комфорта. Производитель: Фабрика «Топ-Топ», г. Киров','Верх — 56% кожа, 29% текстиль, 15% полимерные материалы; подкладка — 100% текстиль; подошва — полимерные материалы, резина','IMG_MS_185533.png',956700);
-INSERT INTO Subcategories VALUES (10,3,'Туфли');
-INSERT INTO Products VALUES (26,10,'Черные туфли в классическом стиле — база для деловых образов','Барбари','Модель выполнена из натуральной кожи, на резиновой подошве. Производитель: Дом обуви «Барбари», г. Новороссийск','Верх — натуральная кожа, подкладка — текстиль, стелька — натуральная кожа, подошва — резина','IMG_MSho_190514.png',2456900);
-INSERT INTO Products VALUES (27,10,'Туфли мужские светлые классика демисезонные','Берестов','Туфли на низком каблуке кожаные','Верх — натуральная кожа, подкладка — текстиль, стелька — натуральная кожа, подошва — ТЭП','IMG_MSho_190518.png',1015500);
-INSERT INTO Products VALUES (28,10,'Туфли из натуральной кожи','Берестов','Модель выполнена из натуральной кожи, на резиновой подошве, поддеживает классический и деловой стиль образов. Производитель: Дом обуви «Берестов», г. Москва','Верх — натуральная кожа, подкладка — натуральная кожа, стелька — натуральная кожа, подошва — резина','IMG_MSho_191612.png',2562500);
-INSERT INTO Subcategories VALUES (11,3,'Ботинки');
-INSERT INTO Products VALUES (29,11,'Ботинки мужские демисезонные','Барбари','Ботинки из натуральной кожи темно-коричневого и черного цвета на шнурках. Производитель: Дом обуви «Берестов», г. Москва','Верх — натуральная кожа, подкладка — текстиль, подошва — искусственный материал','IMG_MB_174349.png',2150000);
-INSERT INTO Products VALUES (30,11,'Ботинки черные из натуральной кожи','Кожевенные традиции','Ботинки представляют баланс традиций и современности. Выполнены из натуральной кожи насыщенного черного цвета. Производитель: ЗАО «Кожевенные традиции», г. Вятка','Верх — натуральная кожа, подкладка — ворсин, стелька — ворсин, подошва — тунит','IMG_MB_191200.png',1456700);
-INSERT INTO Products VALUES (31,11,'Ботинки зимние классические','Барбари','Выбор на каждый день — натуральная кожа, натуральный мех. Производитель: Дом обуви «Барбари», г. Новороссийск','Верх — натуральная кожа, подкладка — натуральный мех, стелька — натуральный мех, подошва — ТЭП','IMG_MB_191205.png',1567000);
-INSERT INTO Sizes VALUES (1,'18');
-INSERT INTO Sizes VALUES (2,'19');
-INSERT INTO Sizes VALUES (3,'20');
-INSERT INTO Sizes VALUES (4,'21');
-INSERT INTO Sizes VALUES (5,'22');
-INSERT INTO Sizes VALUES (6,'23');
-INSERT INTO Sizes VALUES (7,'24');
-INSERT INTO Sizes VALUES (8,'25');
-INSERT INTO Sizes VALUES (9,'26');
-INSERT INTO Sizes VALUES (10,'27');
-INSERT INTO Sizes VALUES (11,'28');
-INSERT INTO Sizes VALUES (12,'29');
-INSERT INTO Sizes VALUES (13,'30');
-INSERT INTO Sizes VALUES (14,'31');
-INSERT INTO Sizes VALUES (15,'32');
-INSERT INTO Sizes VALUES (16,'33');
-INSERT INTO Sizes VALUES (17,'34');
-INSERT INTO Sizes VALUES (18,'35');
-INSERT INTO Sizes VALUES (19,'36');
-INSERT INTO Sizes VALUES (20,'36.5');
-INSERT INTO Sizes VALUES (21,'37');
-INSERT INTO Sizes VALUES (22,'37.5');
-INSERT INTO Sizes VALUES (23,'38');
-INSERT INTO Sizes VALUES (24,'38.5');
-INSERT INTO Sizes VALUES (25,'39');
-INSERT INTO Sizes VALUES (26,'39.5');
-INSERT INTO Sizes VALUES (27,'40');
-INSERT INTO Sizes VALUES (28,'40.5');
-INSERT INTO Sizes VALUES (29,'41');
-INSERT INTO Sizes VALUES (30,'41.5');
-INSERT INTO Sizes VALUES (31,'42');
-INSERT INTO Sizes VALUES (32,'42.5');
-INSERT INTO Sizes VALUES (33,'43');
-INSERT INTO Sizes VALUES (34,'44');
-INSERT INTO Sizes VALUES (35,'45');
-INSERT INTO Stock VALUES (1,1,3,20);
-INSERT INTO Stock VALUES (2,1,4,20);
-INSERT INTO Stock VALUES (3,1,5,20);
-INSERT INTO Stock VALUES (4,1,6,20);
-INSERT INTO Stock VALUES (5,1,7,20);
-INSERT INTO Stock VALUES (6,1,8,20);
-INSERT INTO Stock VALUES (7,2,16,2);
-INSERT INTO Stock VALUES (8,2,17,2);
-INSERT INTO Stock VALUES (9,3,2,30);
-INSERT INTO Stock VALUES (10,3,3,30);
-INSERT INTO Stock VALUES (11,4,2,15);
-INSERT INTO Stock VALUES (12,4,3,15);
-INSERT INTO Stock VALUES (13,5,4,5);
-INSERT INTO Stock VALUES (14,5,5,5);
-INSERT INTO Stock VALUES (15,5,6,5);
-INSERT INTO Stock VALUES (16,6,1,4);
-INSERT INTO Stock VALUES (17,6,2,4);
-INSERT INTO Stock VALUES (18,6,3,4);
-INSERT INTO Stock VALUES (19,7,4,4);
-INSERT INTO Stock VALUES (20,7,5,4);
-INSERT INTO Stock VALUES (21,7,6,4);
-INSERT INTO Stock VALUES (22,7,7,4);
-INSERT INTO Stock VALUES (23,8,10,7);
-INSERT INTO Stock VALUES (24,8,11,7);
-INSERT INTO Stock VALUES (25,8,12,7);
-INSERT INTO Stock VALUES (26,8,13,7);
-INSERT INTO Stock VALUES (27,9,1,7);
-INSERT INTO Stock VALUES (28,9,2,7);
-INSERT INTO Stock VALUES (29,9,3,7);
-INSERT INTO Stock VALUES (30,10,19,12);
-INSERT INTO Stock VALUES (31,10,21,12);
-INSERT INTO Stock VALUES (32,11,25,2);
-INSERT INTO Stock VALUES (33,11,27,2);
-INSERT INTO Stock VALUES (34,12,21,5);
-INSERT INTO Stock VALUES (35,12,25,5);
-INSERT INTO Stock VALUES (36,12,27,5);
-INSERT INTO Stock VALUES (37,13,19,10);
-INSERT INTO Stock VALUES (38,13,21,10);
-INSERT INTO Stock VALUES (39,13,23,10);
-INSERT INTO Stock VALUES (40,13,25,10);
-INSERT INTO Stock VALUES (41,13,27,10);
-INSERT INTO Stock VALUES (42,14,18,3);
-INSERT INTO Stock VALUES (43,15,21,23);
-INSERT INTO Stock VALUES (44,15,25,23);
-INSERT INTO Stock VALUES (45,15,27,23);
-INSERT INTO Stock VALUES (46,16,19,25);
-INSERT INTO Stock VALUES (47,16,21,25);
-INSERT INTO Stock VALUES (48,16,23,25);
-INSERT INTO Stock VALUES (49,17,19,4);
-INSERT INTO Stock VALUES (50,17,23,4);
-INSERT INTO Stock VALUES (51,17,25,4);
-INSERT INTO Stock VALUES (52,17,27,4);
-INSERT INTO Stock VALUES (53,18,18,9);
-INSERT INTO Stock VALUES (54,18,23,9);
-INSERT INTO Stock VALUES (55,19,18,2);
-INSERT INTO Stock VALUES (56,19,19,2);
-INSERT INTO Stock VALUES (57,20,21,5);
-INSERT INTO Stock VALUES (58,20,22,5);
-INSERT INTO Stock VALUES (59,20,23,5);
-INSERT INTO Stock VALUES (60,20,24,5);
-INSERT INTO Stock VALUES (61,21,18,16);
-INSERT INTO Stock VALUES (62,21,19,16);
-INSERT INTO Stock VALUES (63,21,23,16);
-INSERT INTO Stock VALUES (64,21,25,16);
-INSERT INTO Stock VALUES (65,22,18,3);
-INSERT INTO Stock VALUES (66,22,23,3);
-INSERT INTO Stock VALUES (67,23,30,18);
-INSERT INTO Stock VALUES (68,23,31,18);
-INSERT INTO Stock VALUES (69,23,32,18);
-INSERT INTO Stock VALUES (70,23,33,18);
-INSERT INTO Stock VALUES (71,24,23,50);
-INSERT INTO Stock VALUES (72,24,24,50);
-INSERT INTO Stock VALUES (73,24,25,50);
-INSERT INTO Stock VALUES (74,24,26,50);
-INSERT INTO Stock VALUES (75,24,27,50);
-INSERT INTO Stock VALUES (76,24,29,50);
-INSERT INTO Stock VALUES (77,25,29,3);
-INSERT INTO Stock VALUES (78,25,31,3);
-INSERT INTO Stock VALUES (79,25,34,3);
-INSERT INTO Stock VALUES (80,26,27,23);
-INSERT INTO Stock VALUES (81,26,29,23);
-INSERT INTO Stock VALUES (82,26,33,23);
-INSERT INTO Stock VALUES (83,27,31,15);
-INSERT INTO Stock VALUES (84,27,33,15);
-INSERT INTO Stock VALUES (85,27,34,15);
-INSERT INTO Stock VALUES (86,28,34,3);
-INSERT INTO Stock VALUES (87,29,29,1);
-INSERT INTO Stock VALUES (88,29,31,1);
-INSERT INTO Stock VALUES (89,30,31,20);
-INSERT INTO Stock VALUES (90,30,33,20);
-INSERT INTO Stock VALUES (91,31,29,30);
-INSERT INTO Stock VALUES (92,31,31,30);
-INSERT INTO Orders VALUES (1,3,'2026-04-02');
-INSERT INTO OrderLines VALUES (1,1,1,219000);
-INSERT INTO OrderLines VALUES (1,20,1,279000);
-INSERT INTO Orders VALUES (2,17,'2026-04-05');
-INSERT INTO OrderLines VALUES (2,30,1,2500000);
-INSERT INTO OrderLines VALUES (2,39,1,750000);
-INSERT INTO Orders VALUES (3,7,'2026-04-08');
-INSERT INTO OrderLines VALUES (3,34,1,1700000);
-INSERT INTO OrderLines VALUES (3,57,1,856500);
-INSERT INTO OrderLines VALUES (3,65,1,779500);
-INSERT INTO Orders VALUES (4,15,'2026-04-12');
-INSERT INTO OrderLines VALUES (4,50,1,775700);
-INSERT INTO OrderLines VALUES (4,48,1,1234000);
-INSERT INTO OrderLines VALUES (4,44,1,713000);
-INSERT INTO OrderLines VALUES (4,62,1,876500);
-INSERT INTO OrderLines VALUES (4,32,1,1500000);
-INSERT INTO Orders VALUES (5,12,'2026-04-18');
-INSERT INTO OrderLines VALUES (5,77,1,956700);
-INSERT INTO OrderLines VALUES (5,87,1,2150000);
-INSERT INTO OrderLines VALUES (5,73,1,789000);
-INSERT INTO Orders VALUES (6,9,'2026-04-22');
-INSERT INTO OrderLines VALUES (6,80,1,2456900);
-INSERT INTO OrderLines VALUES (6,89,1,1456700);
-INSERT INTO OrderLines VALUES (6,91,1,1567000);
-INSERT INTO Orders VALUES (7,14,'2026-04-25');
-INSERT INTO OrderLines VALUES (7,16,1,429000);
-INSERT INTO OrderLines VALUES (7,2,2,219000);
-INSERT INTO OrderLines VALUES (7,24,1,169000);
-INSERT INTO Orders VALUES (8,20,'2026-04-28');
-INSERT INTO OrderLines VALUES (8,86,1,2562500);
-INSERT INTO OrderLines VALUES (8,75,3,789000);
-INSERT INTO OrderLines VALUES (8,70,2,655000);
-INSERT INTO Orders VALUES (9,5,'2026-05-05');
-INSERT INTO OrderLines VALUES (9,7,1,249000);
-INSERT INTO OrderLines VALUES (9,14,2,319000);
-INSERT INTO Orders VALUES (10,17,'2026-05-08');
-INSERT INTO OrderLines VALUES (10,53,1,755000);
-INSERT INTO OrderLines VALUES (10,43,1,713000);
-INSERT INTO OrderLines VALUES (10,46,1,1234000);
-INSERT INTO OrderLines VALUES (10,61,2,876500);
-COMMIT;
+﻿-- Чудо Обувь · ДЭ 2027 · MS SQL Server
+-- Выберите отдельную пустую учебную базу в SSMS и выполните скрипт.
+-- Скрипт не создаёт базу или логины и не меняет права.
+-- Приложение из архива настроено на SQLite, а не на SQL Server.
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    IF EXISTS (
+        SELECT 1 FROM sys.tables AS t
+        INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
+        WHERE s.name = N'dbo' AND t.name IN (
+            N'Roles', N'Users', N'Categories', N'Subcategories',
+            N'Products', N'Sizes', N'Stock', N'Orders', N'OrderLines'
+        )
+    )
+        THROW 51000, N'Таблицы уже существуют. Выберите отдельную пустую учебную базу.', 1;
+
+    BEGIN TRANSACTION;
+
+    CREATE TABLE dbo.Roles (
+        Id int NOT NULL CONSTRAINT PK_Roles PRIMARY KEY,
+        Title nvarchar(80) NOT NULL CONSTRAINT UQ_Roles_Title UNIQUE
+    );
+
+    CREATE TABLE dbo.Users (
+        Id int NOT NULL CONSTRAINT PK_Users PRIMARY KEY,
+        RoleId int NOT NULL CONSTRAINT FK_Users_Roles REFERENCES dbo.Roles(Id),
+        Login nvarchar(100) COLLATE Cyrillic_General_100_CI_AS NOT NULL CONSTRAINT UQ_Users_Login UNIQUE,
+        LastName nvarchar(100) NOT NULL,
+        FirstName nvarchar(100) NOT NULL,
+        MiddleName nvarchar(100) NOT NULL
+    );
+
+    CREATE TABLE dbo.Categories (
+        Id int NOT NULL CONSTRAINT PK_Categories PRIMARY KEY,
+        Title nvarchar(120) NOT NULL CONSTRAINT UQ_Categories_Title UNIQUE
+    );
+
+    CREATE TABLE dbo.Subcategories (
+        Id int NOT NULL CONSTRAINT PK_Subcategories PRIMARY KEY,
+        CategoryId int NOT NULL CONSTRAINT FK_Subcategories_Categories REFERENCES dbo.Categories(Id),
+        Title nvarchar(120) NOT NULL,
+        CONSTRAINT UQ_Subcategories_Category_Title UNIQUE (CategoryId, Title)
+    );
+
+    CREATE TABLE dbo.Products (
+        Id int NOT NULL CONSTRAINT PK_Products PRIMARY KEY,
+        SubcategoryId int NOT NULL CONSTRAINT FK_Products_Subcategories REFERENCES dbo.Subcategories(Id),
+        Name nvarchar(260) NOT NULL,
+        Manufacturer nvarchar(120) NOT NULL,
+        Description nvarchar(2000) NOT NULL,
+        Composition nvarchar(2000) NOT NULL,
+        ImageFile nvarchar(260) NULL,
+        Price bigint NOT NULL CONSTRAINT CK_Products_Price CHECK (Price >= 0),
+        CONSTRAINT UQ_Products_Name_Manufacturer UNIQUE (Name, Manufacturer)
+    );
+
+    CREATE TABLE dbo.Sizes (
+        Id int NOT NULL CONSTRAINT PK_Sizes PRIMARY KEY,
+        Label nvarchar(20) NOT NULL CONSTRAINT UQ_Sizes_Label UNIQUE
+    );
+
+    CREATE TABLE dbo.Stock (
+        Id int NOT NULL CONSTRAINT PK_Stock PRIMARY KEY,
+        ProductId int NOT NULL CONSTRAINT FK_Stock_Products REFERENCES dbo.Products(Id),
+        SizeId int NOT NULL CONSTRAINT FK_Stock_Sizes REFERENCES dbo.Sizes(Id),
+        Quantity int NOT NULL CONSTRAINT CK_Stock_Quantity CHECK (Quantity >= 0),
+        CONSTRAINT UQ_Stock_Product_Size UNIQUE (ProductId, SizeId)
+    );
+
+    CREATE TABLE dbo.Orders (
+        Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Orders PRIMARY KEY,
+        UserId int NOT NULL CONSTRAINT FK_Orders_Users REFERENCES dbo.Users(Id),
+        OrderDate date NOT NULL
+    );
+
+    CREATE TABLE dbo.OrderLines (
+        OrderId int NOT NULL CONSTRAINT FK_OrderLines_Orders REFERENCES dbo.Orders(Id) ON DELETE CASCADE,
+        StockId int NOT NULL CONSTRAINT FK_OrderLines_Stock REFERENCES dbo.Stock(Id),
+        Quantity int NOT NULL CONSTRAINT CK_OrderLines_Quantity CHECK (Quantity > 0),
+        UnitPrice bigint NOT NULL CONSTRAINT CK_OrderLines_UnitPrice CHECK (UnitPrice >= 0),
+        CONSTRAINT PK_OrderLines PRIMARY KEY (OrderId, StockId)
+    );
+
+    CREATE INDEX IX_Orders_OrderDate ON dbo.Orders(OrderDate);
+    CREATE INDEX IX_OrderLines_StockId ON dbo.OrderLines(StockId);
+
+    -- Цены хранятся в целых копейках. Итог заказа вычисляется из его строк.
+    INSERT INTO dbo.Roles ([Id], [Title]) VALUES
+        (1, N'Администратор'),
+        (2, N'Менеджер'),
+        (3, N'Авторизованный пользователь');
+
+    INSERT INTO dbo.Users ([Id], [RoleId], [Login], [LastName], [FirstName], [MiddleName]) VALUES
+        (1, 1, N'isivanov', N'Иванов', N'Иван', N'Сергеевич'),
+        (2, 2, N'papetrov', N'Петров', N'Пётр', N'Алексеевич'),
+        (3, 3, N'asidorova', N'Сидорова', N'Анна', N'Дмитриевна'),
+        (4, 2, N'ekuznetsova', N'Кузнецова', N'Екатерина', N'Андреевна'),
+        (5, 3, N'dsmirnov', N'Смирнов', N'Дмитрий', N'Владимирович'),
+        (6, 1, N'apopov', N'Попов', N'Алексей', N'Николаевич'),
+        (7, 3, N'ovasileva', N'Васильева', N'Ольга', N'Игоревна'),
+        (8, 2, N'psokolov', N'Соколов', N'Павел', N'Викторович'),
+        (9, 3, N'tmikhailova', N'Михайлова', N'Татьяна', N'Юрьевна'),
+        (10, 2, N'nnovikova', N'Новикова', N'Наталья', N'Сергеевна'),
+        (11, 1, N'afedorov', N'Фёдоров', N'Андрей', N'Максимович'),
+        (12, 3, N'smorozov', N'Морозов', N'Сергей', N'Павлович'),
+        (13, 2, N'jvolkova', N'Волкова', N'Юлия', N'Александровна'),
+        (14, 3, N'aalekseev', N'Алексеев', N'Артём', N'Евгеньевич'),
+        (15, 3, N'ilebedeva', N'Лебедева', N'Ирина', N'Владимировна'),
+        (16, 2, N'negorov', N'Егоров', N'Никита', N'Денисович'),
+        (17, 3, N'epavlova', N'Павлова', N'Елена', N'Петровна'),
+        (18, 1, N'rkozlov', N'Козлов', N'Роман', N'Олегович'),
+        (19, 2, N'vstepanova', N'Степанова', N'Виктория', N'Романовна'),
+        (20, 3, N'vnikolaev', N'Николаев', N'Владимир', N'Иванович');
+
+    INSERT INTO dbo.Categories ([Id], [Title]) VALUES
+        (1, N'Детская обувь'),
+        (2, N'Женская обувь'),
+        (3, N'Мужская обувь');
+
+    INSERT INTO dbo.Subcategories ([Id], [CategoryId], [Title]) VALUES
+        (1, 1, N'Кроссовки'),
+        (2, 1, N'Сапоги'),
+        (3, 1, N'Босоножки'),
+        (4, 1, N'Туфли'),
+        (5, 2, N'Сапоги'),
+        (6, 2, N'Босоножки'),
+        (7, 2, N'Туфли'),
+        (8, 2, N'Кроссовки'),
+        (9, 3, N'Кроссовки'),
+        (10, 3, N'Туфли'),
+        (11, 3, N'Ботинки');
+
+    INSERT INTO dbo.Products ([Id], [SubcategoryId], [Name], [Manufacturer], [Description], [Composition], [ImageFile], [Price]) VALUES
+        (1, 1, N'Кроссовки детские «Звёздочка» экокожа', N'Малыш-Спорт', N'Кроссовки детские «Звёздочка» экокожа. Производитель: ООО «Малыш-Спорт», г. Смоленск', N'Верх — экокожа (полиуретан на хлопковой основе), подкладка — хлопок 100%, подошва — ПВХ', N'IMG_KS_195217.png', 219000),
+        (2, 1, N'Кроссовки детские «Гонщик» экокожа', N'Топ-Топ', N'Кроссовки детские «Гонщик» экокожа. Производитель: Фабрика «Топ-Топ», г. Киров', N'Верх — экокожа (микрофибра), подкладка — текстиль сетчатый (полиэстер), подошва — термопластичная резина (ТЭП)', N'IMG_KS_195213.png', 249000),
+        (3, 1, N'Кроссовки детские «Радуга» экокожа перфорированная', N'Лапушка', N'Кроссовки детские «Радуга» экокожа перфорированная. Производитель: ИП Смирнова Л.В. (бренд «Лапушка»), г. Вологда', N'Верх — экокожа перфорированная, вставки — нейлон, стелька — ортопедическая с латексной подушкой, подошва — ЭВА', N'IMG_KS_195222.png', 199000),
+        (4, 2, N'Сапожки детские «Снежинка» зимние на меху', N'Тёплые ножки', N'Сапожки детские «Снежинка» зимние на меху. Производитель: ООО «Тёплые ножки», г. Новосибирск', N'Верх — экокожа морозостойкая, утеплитель — искусственный мех (акрил 70%, полиэстер 30%), подкладка — флис, подошва — термоэластопласт (ТЭП)', N'IMG_KB_185501.png', 349000),
+        (5, 2, N'Сапожки детские «Медвежонок» демисезонные непромокаемые', N'Северята', N'Сапожки детские «Медвежонок» демисезонные непромокаемые. Производитель: Компания «Северята», г. Архангельск', N'Верх — плащёвая ткань с водоотталкивающей пропиткой (полиэстер 100%), отделка — экокожа, подкладка — микрофибра, мембрана — AirTex, подошва — резина', N'IMG_KB_164816.png', 319000),
+        (6, 2, N'Сапожки детские «Принцесса» кожаные', N'Весна', N'Сапожки детские «Принцесса» кожаные. Производитель: Мастерская «Весна», г. Тула', N'Верх — натуральная кожа (КРС), подкладка — шерсть натуральная (70%), байка (30%), стелька — войлочная, подошва — полиуретан', N'IMG_KB_164811.png', 429000),
+        (7, 3, N'Сандалии детские «Пчёлка» ортопедические летние', N'Здоровый шаг', N'Сандалии детские «Пчёлка» ортопедические летние. Производитель: ООО «Здоровый шаг», г. Воронеж', N'Верх — нубук натуральный, подкладка — кожа растительного дубления, стелька — анатомическая с супинатором (латекс + пробка), подошва — каучук', N'IMG_KSd_195207.png', 279000),
+        (8, 3, N'Сандалии детские «Морячок» текстильные с фиксатором', N'Карапуз', N'Сандалии детские «Морячок» текстильные с фиксатором. Производитель: ИП Кузнецов А.Д. (бренд «Карапуз»), г. Краснодар', N'Верх — джинсовая ткань (хлопок 100%), окантовка — искусственная кожа, подкладка — хлопок, подошва — ЭВА лёгкая', N'IMG_KSd_185508.png', 169000),
+        (9, 4, N'Туфли детские «Бантик» лаковые праздничные', N'Маленький франт', N'Туфли детские «Бантик» лаковые праздничные. Производитель: Дом обуви «Маленький франт», г. Москва', N'Верх — искусственная лаковая кожа (ПВХ), носок усиленный — термопластичный полиуретан, подкладка — кожа искусственная дышащая, стелька — анатомическая с амортизацией, подошва — полиуретан', N'IMG_KSho_185512.png', 239000),
+        (10, 5, N'Сапоги зимние натуральная кожа', N'Барбари', N'Сапоги женские зимние, нескользящая, устойчивая подошва, натуральный мех. Производитель: Дом обуви «Барбари», г. Новороссийск', N'Верх — натуральная кожа, подкладка — евромех, натуральный мех, текстильный утеплитель, подошва — резина', N'IMG_WB_170905.png', 2500000),
+        (11, 5, N'Сапоги осенние натуральная кожа', N'Барбари', N'Сапоги женские демисезонные из высококачественной натуральной кожи. Производитель: Дом обуви «Барбари», г. Новороссийск', N'Верх — натуральная кожа, подкладка — текстильный утеплитель, стелька — текстиль, подошва — ТПР', N'IMG_WB_170859.png', 1500000),
+        (12, 5, N'Сапоги трубы демисезонные замшевые', N'Твой комфорт', N'Сапоги женские демисезонные замшевые. Производитель: ОАО «Твой комфорт», г. Ярославль', N'Верх — натуральная замша, утепленные, тракторная подошва, стелька — байка, подошва — резина', N'IMG_WB_170906.png', 1700000),
+        (13, 6, N'Босоножки «Песчаный берег» коричневые', N'Стиль и комфорт', N'Коричневая кожаная модель с открытым носком, боковой пряжкой и закрытым каблуком. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург', N'Верх — 100% козья кожа, подкладка — 100% кожа; подошва: 100% кожа', N'IMG_WSd_174332.png', 750000),
+        (14, 6, N'Женские босоножки «Черный кофе» со скульптурным каблуком', N'Кожевенные традиции', N'Открытый носок и ремешок со сборной пряжкой, низкий каблук и резиновая подошва гарантируют комфорт. Производитель: ЗАО «Кожевенные традиции», г. Вятка', N'Верх — кожа собственного производств, подкладка — кожа; подошва: резина', N'IMG_WSd_185156.png', 560000),
+        (15, 6, N'Босоножки женские «Летний бриз»', N'Модный силуэт', N'Босоножки женские кожаные белые, регулируемый ремешок, закрытый каблук и кожаная подошва. Производитель: ООО «Модный силуэт», г. Кострома', N'Верх — натуральная кожа, подкладка — натуральная кожа, подошва — кожа', N'IMG_WSd_185551.png', 713000),
+        (16, 7, N'Демисезонные туфли натуральная кожа', N'Модный силуэт', N'Комфортные лаконичные лодочки, классический дизайна с современными акцентами. Производитель: ООО «Модный силуэт», г. Кострома', N'Верх — натуральная овечья кожа, подкладка и стелька — натуральная овечья кожа, подошва — резина', N'IMG_WSho_174409.png', 1234000),
+        (17, 7, N'Туфли женские натуральная кожа с металлическими вставками', N'Кожевенные традиции', N'Стильные туфли для весеннего и летнего сезона. Производитель: ЗАО «Кожевенные традиции», г. Вятка', N'Верх — натуральная телячьей кожа, металлическая пряжка, подкладка и стелька— натуральная овечья кожа, подошва — резина', N'IMG_WSho_185202.png', 775700),
+        (18, 7, N'Туфли классические лодочки натуральная кожа', N'Стиль и комфорт', N'Модель из натуральной кожи, классический острый носок и изящная шпилька. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург', N'Верх — натуральная кожа, подкладка и стелька — натуральная кожа, подошва — тунит', N'IMG_WSho_185545.png', 755000),
+        (19, 8, N'Кроссовки белые с оранжевым и красным', N'Топ-Топ', N'Многослойный верх из кожи и текстиля. Производитель: Фабрика «Топ-Топ», г. Киров', N'Верх — 70% кожа, 30% текстиль, подкладка — текстиль, подошва — резина', N'IMG_WS_174110.png', 945000),
+        (20, 8, N'Кроссовки летние кожаные', N'Топ-Топ', N'Уверенность на каждом шагу. Материал обеспечивает долговечность и комфорт при носке. Производитель: Фабрика «Топ-Топ», г. Киров', N'Верх — 87% кожа, 11% текстиль, 2% синтетика; подкладка: 100% текстиль; подошва: резина, пластик', N'IMG_WS_185528.png', 856500),
+        (21, 8, N'Кроссовки кожаные', N'Стиль и комфорт', N'Кроссовки женские из натуральной кожи. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург', N'Верх — натуральная кожа, подкладка — кожа, подошва — полиуретан', N'IMG_WS_185535.png', 876500),
+        (22, 8, N'Кроссовки «Стиль и комфорт»', N'Стиль и комфорт', N'Кроссовки женские из натуральной кожи и синтетических материалов, сетчатые вставки. Производитель: ИП «Стиль и комфорт», г. Санкт-Петербург', N'Верх — 70% кожа, 20% полиамид, 10% полиуретан; подкладка — текстиль, подошва — ТПУ', N'IMG_WS_185538.png', 779500),
+        (23, 9, N'Кроссовки для бега «Драйв»', N'Азимут', N'Сочетание стиля, комфорта и современных технологий. Производитель: Фабрика «Азимут», г. Санкт-Петербург', N'Верх —  сетка, подкладка — текстиль, подошва —  резина', N'IMG_MS_185531.png', 655000),
+        (24, 9, N'Кроссовки «Азимут Бег»', N'Азимут', N'Универсальный выбор для повседневного использования. Производитель: Фабрика «Азимут», г. Санкт-Петербург', N'Верх — 6% кожа, 29% текстиль, 15% полимерные материалы; подкладка — 100% текстиль; подошва — полимерные материалы, резина', N'IMG_MS_185532.png', 789000),
+        (25, 9, N'Кроссовки', N'Топ-Топ', N'Кроссовки для мужчин, идеальное сочетание стиля и комфорта. Производитель: Фабрика «Топ-Топ», г. Киров', N'Верх — 56% кожа, 29% текстиль, 15% полимерные материалы; подкладка — 100% текстиль; подошва — полимерные материалы, резина', N'IMG_MS_185533.png', 956700),
+        (26, 10, N'Черные туфли в классическом стиле — база для деловых образов', N'Барбари', N'Модель выполнена из натуральной кожи, на резиновой подошве. Производитель: Дом обуви «Барбари», г. Новороссийск', N'Верх — натуральная кожа, подкладка — текстиль, стелька — натуральная кожа, подошва — резина', N'IMG_MSho_190514.png', 2456900),
+        (27, 10, N'Туфли мужские светлые классика демисезонные', N'Берестов', N'Туфли на низком каблуке кожаные', N'Верх — натуральная кожа, подкладка — текстиль, стелька — натуральная кожа, подошва — ТЭП', N'IMG_MSho_190518.png', 1015500),
+        (28, 10, N'Туфли из натуральной кожи', N'Берестов', N'Модель выполнена из натуральной кожи, на резиновой подошве, поддеживает классический и деловой стиль образов. Производитель: Дом обуви «Берестов», г. Москва', N'Верх — натуральная кожа, подкладка — натуральная кожа, стелька — натуральная кожа, подошва — резина', N'IMG_MSho_191612.png', 2562500),
+        (29, 11, N'Ботинки мужские демисезонные', N'Барбари', N'Ботинки из натуральной кожи темно-коричневого и черного цвета на шнурках. Производитель: Дом обуви «Берестов», г. Москва', N'Верх — натуральная кожа, подкладка — текстиль, подошва — искусственный материал', N'IMG_MB_174349.png', 2150000),
+        (30, 11, N'Ботинки черные из натуральной кожи', N'Кожевенные традиции', N'Ботинки представляют баланс традиций и современности. Выполнены из натуральной кожи насыщенного черного цвета. Производитель: ЗАО «Кожевенные традиции», г. Вятка', N'Верх — натуральная кожа, подкладка — ворсин, стелька — ворсин, подошва — тунит', N'IMG_MB_191200.png', 1456700),
+        (31, 11, N'Ботинки зимние классические', N'Барбари', N'Выбор на каждый день — натуральная кожа, натуральный мех. Производитель: Дом обуви «Барбари», г. Новороссийск', N'Верх — натуральная кожа, подкладка — натуральный мех, стелька — натуральный мех, подошва — ТЭП', N'IMG_MB_191205.png', 1567000);
+
+    INSERT INTO dbo.Sizes ([Id], [Label]) VALUES
+        (1, N'18'),
+        (2, N'19'),
+        (3, N'20'),
+        (4, N'21'),
+        (5, N'22'),
+        (6, N'23'),
+        (7, N'24'),
+        (8, N'25'),
+        (9, N'26'),
+        (10, N'27'),
+        (11, N'28'),
+        (12, N'29'),
+        (13, N'30'),
+        (14, N'31'),
+        (15, N'32'),
+        (16, N'33'),
+        (17, N'34'),
+        (18, N'35'),
+        (19, N'36'),
+        (20, N'36.5'),
+        (21, N'37'),
+        (22, N'37.5'),
+        (23, N'38'),
+        (24, N'38.5'),
+        (25, N'39'),
+        (26, N'39.5'),
+        (27, N'40'),
+        (28, N'40.5'),
+        (29, N'41'),
+        (30, N'41.5'),
+        (31, N'42'),
+        (32, N'42.5'),
+        (33, N'43'),
+        (34, N'44'),
+        (35, N'45');
+
+    INSERT INTO dbo.Stock ([Id], [ProductId], [SizeId], [Quantity]) VALUES
+        (1, 1, 3, 20),
+        (2, 1, 4, 20),
+        (3, 1, 5, 20),
+        (4, 1, 6, 20),
+        (5, 1, 7, 20),
+        (6, 1, 8, 20),
+        (7, 2, 16, 2),
+        (8, 2, 17, 2),
+        (9, 3, 2, 30),
+        (10, 3, 3, 30),
+        (11, 4, 2, 15),
+        (12, 4, 3, 15),
+        (13, 5, 4, 5),
+        (14, 5, 5, 5),
+        (15, 5, 6, 5),
+        (16, 6, 1, 4),
+        (17, 6, 2, 4),
+        (18, 6, 3, 4),
+        (19, 7, 4, 4),
+        (20, 7, 5, 4),
+        (21, 7, 6, 4),
+        (22, 7, 7, 4),
+        (23, 8, 10, 7),
+        (24, 8, 11, 7),
+        (25, 8, 12, 7),
+        (26, 8, 13, 7),
+        (27, 9, 1, 7),
+        (28, 9, 2, 7),
+        (29, 9, 3, 7),
+        (30, 10, 19, 12),
+        (31, 10, 21, 12),
+        (32, 11, 25, 2),
+        (33, 11, 27, 2),
+        (34, 12, 21, 5),
+        (35, 12, 25, 5),
+        (36, 12, 27, 5),
+        (37, 13, 19, 10),
+        (38, 13, 21, 10),
+        (39, 13, 23, 10),
+        (40, 13, 25, 10),
+        (41, 13, 27, 10),
+        (42, 14, 18, 3),
+        (43, 15, 21, 23),
+        (44, 15, 25, 23),
+        (45, 15, 27, 23),
+        (46, 16, 19, 25),
+        (47, 16, 21, 25),
+        (48, 16, 23, 25),
+        (49, 17, 19, 4),
+        (50, 17, 23, 4),
+        (51, 17, 25, 4),
+        (52, 17, 27, 4),
+        (53, 18, 18, 9),
+        (54, 18, 23, 9),
+        (55, 19, 18, 2),
+        (56, 19, 19, 2),
+        (57, 20, 21, 5),
+        (58, 20, 22, 5),
+        (59, 20, 23, 5),
+        (60, 20, 24, 5),
+        (61, 21, 18, 16),
+        (62, 21, 19, 16),
+        (63, 21, 23, 16),
+        (64, 21, 25, 16),
+        (65, 22, 18, 3),
+        (66, 22, 23, 3),
+        (67, 23, 30, 18),
+        (68, 23, 31, 18),
+        (69, 23, 32, 18),
+        (70, 23, 33, 18),
+        (71, 24, 23, 50),
+        (72, 24, 24, 50),
+        (73, 24, 25, 50),
+        (74, 24, 26, 50),
+        (75, 24, 27, 50),
+        (76, 24, 29, 50),
+        (77, 25, 29, 3),
+        (78, 25, 31, 3),
+        (79, 25, 34, 3),
+        (80, 26, 27, 23),
+        (81, 26, 29, 23),
+        (82, 26, 33, 23),
+        (83, 27, 31, 15),
+        (84, 27, 33, 15),
+        (85, 27, 34, 15),
+        (86, 28, 34, 3),
+        (87, 29, 29, 1),
+        (88, 29, 31, 1),
+        (89, 30, 31, 20),
+        (90, 30, 33, 20),
+        (91, 31, 29, 30),
+        (92, 31, 31, 30);
+
+    SET IDENTITY_INSERT dbo.Orders ON;
+
+    INSERT INTO dbo.Orders ([Id], [UserId], [OrderDate]) VALUES
+        (1, 3, N'2026-04-02'),
+        (2, 17, N'2026-04-05'),
+        (3, 7, N'2026-04-08'),
+        (4, 15, N'2026-04-12'),
+        (5, 12, N'2026-04-18'),
+        (6, 9, N'2026-04-22'),
+        (7, 14, N'2026-04-25'),
+        (8, 20, N'2026-04-28'),
+        (9, 5, N'2026-05-05'),
+        (10, 17, N'2026-05-08');
+
+    SET IDENTITY_INSERT dbo.Orders OFF;
+
+    INSERT INTO dbo.OrderLines ([OrderId], [StockId], [Quantity], [UnitPrice]) VALUES
+        (1, 1, 1, 219000),
+        (1, 20, 1, 279000),
+        (2, 30, 1, 2500000),
+        (2, 39, 1, 750000),
+        (3, 34, 1, 1700000),
+        (3, 57, 1, 856500),
+        (3, 65, 1, 779500),
+        (4, 50, 1, 775700),
+        (4, 48, 1, 1234000),
+        (4, 44, 1, 713000),
+        (4, 62, 1, 876500),
+        (4, 32, 1, 1500000),
+        (5, 77, 1, 956700),
+        (5, 87, 1, 2150000),
+        (5, 73, 1, 789000),
+        (6, 80, 1, 2456900),
+        (6, 89, 1, 1456700),
+        (6, 91, 1, 1567000),
+        (7, 16, 1, 429000),
+        (7, 2, 2, 219000),
+        (7, 24, 1, 169000),
+        (8, 86, 1, 2562500),
+        (8, 75, 3, 789000),
+        (8, 70, 2, 655000),
+        (9, 7, 1, 249000),
+        (9, 14, 2, 319000),
+        (10, 53, 1, 755000),
+        (10, 43, 1, 713000),
+        (10, 46, 1, 1234000),
+        (10, 61, 2, 876500);
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+-- Проверка импорта: ожидаются 31 модель, 92 позиции, 20 пользователей,
+-- 10 заказов, 30 строк и выручка 341770.00 рубля.
+SELECT
+    (SELECT COUNT(*) FROM dbo.Products) AS ProductsCount,
+    (SELECT COUNT(*) FROM dbo.Stock) AS StockCount,
+    (SELECT COUNT(*) FROM dbo.Users) AS UsersCount,
+    (SELECT COUNT(*) FROM dbo.Orders) AS OrdersCount,
+    (SELECT COUNT(*) FROM dbo.OrderLines) AS OrderLinesCount,
+    (SELECT CAST(SUM(CAST(Quantity AS decimal(19,0)) * UnitPrice) / 100.0 AS decimal(19,2))
+       FROM dbo.OrderLines) AS RevenueRub;
